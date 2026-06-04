@@ -1,5 +1,7 @@
 import json
+import os
 import ssl
+import sys
 from datetime import datetime, timezone, timedelta
 
 import certifi
@@ -14,30 +16,45 @@ ssl._create_default_https_context = lambda: ssl.create_default_context(
     cafile=certifi.where()
 )
 
-FEEDS = [
-    # AI / Research
-    {"name": "Anthropic Blog", "url": "https://www.anthropic.com/rss.xml"},
-    {"name": "OpenAI Blog", "url": "https://openai.com/blog/rss.xml"},
-    {"name": "Google DeepMind Blog", "url": "https://deepmind.google/blog/rss.xml"},
-    {"name": "Ahead of AI (Raschka)", "url": "https://magazine.sebastianraschka.com/feed"},
-    {"name": "The Batch (deeplearning.ai)", "url": "https://www.deeplearning.ai/the-batch/feed/"},
-    {"name": "Interconnects (Lambert)", "url": "https://www.interconnects.ai/feed"},
-    {"name": "Simon Willison", "url": "https://simonwillison.net/atom/everything/"},
-    # Dev / Software
-    {"name": "Hacker News", "url": "https://news.ycombinator.com/rss"},
-    {"name": "The Pragmatic Engineer", "url": "https://newsletter.pragmaticengineer.com/feed"},
-    {"name": "ByteByteGo", "url": "https://blog.bytebytego.com/feed"},
-    # Startups / Business
-    {"name": "TechCrunch Startups", "url": "https://techcrunch.com/category/startups/feed/"},
-    {"name": "Stratechery", "url": "https://stratechery.com/feed/"},
-    {"name": "YC Blog", "url": "https://www.ycombinator.com/blog/rss.xml"},
-]
+FEEDS_FILE = os.path.join(os.path.dirname(__file__), "feeds.txt")
+
+
+def load_feeds(path=FEEDS_FILE):
+    """Read the source list from feeds.txt.
+
+    Each non-blank, non-comment line is  Name | https://feed-url.
+    Lines starting with # and blank lines are ignored.
+    """
+    if not os.path.exists(path):
+        raise SystemExit(f"Feed list not found: {path}")
+
+    feeds = []
+    with open(path, encoding="utf-8") as fh:
+        for lineno, raw in enumerate(fh, 1):
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if "|" not in line:
+                print(
+                    f"Skipping malformed feeds.txt line {lineno} "
+                    f"(expected 'Name | URL'): {line}",
+                    file=sys.stderr,
+                )
+                continue
+            name, url = (part.strip() for part in line.split("|", 1))
+            if name and url:
+                feeds.append({"name": name, "url": url})
+
+    if not feeds:
+        raise SystemExit(f"No usable feeds in {path}.")
+    return feeds
+
 
 def fetch_recent(hours=24):
     cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
     items = []
 
-    for feed_info in FEEDS:
+    for feed_info in load_feeds():
         try:
             feed = feedparser.parse(feed_info["url"])
             for entry in feed.entries:

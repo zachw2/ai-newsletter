@@ -1,0 +1,28 @@
+# Newsletter sources — one feed per line, format:  Name | https://feed-url
+#
+# Edit freely:
+#   - Add a feed:      put it on its own line as  Name | URL
+#   - Remove a feed:   delete the line (or comment it out with a leading #)
+#   - Disable briefly: add a # at the start of the line
+# Blank lines and lines starting with # are ignored.
+
+# --- AI / Research ---
+# Anthropic & deeplearning.ai dropped their official RSS feeds; these are
+# actively-maintained community mirrors.
+Anthropic Blog | https://raw.githubusercontent.com/taobojlen/anthropic-rss-feed/main/anthropic_news_rss.xml
+OpenAI Blog | https://openai.com/blog/rss.xml
+Google DeepMind Blog | https://deepmind.google/blog/rss.xml
+Ahead of AI (Raschka) | https://magazine.sebastianraschka.com/feed
+The Batch (deeplearning.ai) | https://raw.githubusercontent.com/cnzhujie/ai-rss-feed/main/rss/deeplearning_the_batch_rss.xml
+Interconnects (Lambert) | https://www.interconnects.ai/feed
+Simon Willison | https://simonwillison.net/atom/everything/
+
+# --- Dev / Software ---
+Hacker News | https://news.ycombinator.com/rss
+The Pragmatic Engineer | https://newsletter.pragmaticengineer.com/feed
+ByteByteGo | https://blog.bytebytego.com/feed
+
+# --- Startups / Business ---
+TechCrunch Startups | https://techcrunch.com/category/startups/feed/
+Stratechery | https://stratechery.com/feed/
+YC Blog | https://www.ycombinator.com/blog/rss.xml
