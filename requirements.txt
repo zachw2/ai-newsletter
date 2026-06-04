@@ -1,0 +1,6 @@
+feedparser
+python-dateutil
+certifi
+anthropic
+pydantic
+python-dotenv
